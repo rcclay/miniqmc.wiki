@@ -12,3 +12,7 @@ This means we can't do a straightforward port of miniqmc_sync_move without signi
 
 Gotchas:
 1. View allocation needs to happen outside of Kokkos::parallel regions.  It's sort of obvious in hindsight, since allowing this would be disastrous for performance.
+
+## Strategy
+Instead of following the batched move algorithms laid out in miniqmc_sync_move, we are going to take a different approach.  Basically, we will elevate the WaveFunction object to be a batched evaluation object and expand the associated data structures to accomodate an additional walker index.  This accomplishes the following things:
+1. Transition to multiwalker Views amounts to adding an extra dimension to each view.  This is a lot better than having Views of complicated data types...  e.g. a View of WaveFunctions, where we have to worry about how this data type gets dispatched.
