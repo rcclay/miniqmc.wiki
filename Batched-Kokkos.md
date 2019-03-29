@@ -12,6 +12,7 @@ This means we can't do a straightforward port of miniqmc_sync_move without signi
 
 Gotchas:
 1. View allocation needs to happen outside of Kokkos::parallel regions.  It's sort of obvious in hindsight, since allowing this would be disastrous for performance.
+2. Kokkos allows for view slicing and generation of subviews.  This is really spiffy, but our reliance on raw pointers (see spline for example) assumes a data layout.  Placing the data in a view, constructing a subview, and passing this pointer into C style functions can be a disaster when the View starts changing its layout based on the architecture.
 
 ## Strategy
 Instead of following the batched move algorithms laid out in miniqmc_sync_move, we are going to take a different approach.  Basically, we will elevate the WaveFunction object to be a batched evaluation object and expand the associated data structures to accomodate an additional walker index.  This accomplishes the following things:
